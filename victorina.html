@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <title>Викторина: Котельники и Мир Детства</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #d9c8b2; /* пастельный бежевый фон вокруг */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Segoe UI', 'Nunito', 'Comic Neue', system-ui, -apple-system, 'Roboto', sans-serif;
+      padding: 12px;
+    }
+
+    /* Контейнер-телефон с пастельным фоном */
+    .stories-container {
+      width: 100%;
+      max-width: 390px;
+      height: 680px;
+      background: #fef7e8; /* основной пастельный кремовый */
+      border-radius: 48px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.1), inset 0 1px 2px rgba(255,255,255,0.6);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Слайдер */
+    .slider {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 48px;
+    }
+
+    .slide {
+      scroll-snap-align: start;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 20px 30px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      color: #2e241f; /* тёмно-коричневый для текста */
+      background-color: #f7f0e3; /* пастельный фон по умолчанию, если картинка не загрузится */
+    }
+
+    /* Светлый полупрозрачный слой для читаемости текста поверх картинки */
+    .slide::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(252, 246, 234, 0.75); /* светлый персиковый оверлей */
+      z-index: 1;
+    }
+
+    .slide > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* прогресс-бар */
+    .progress-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+    .progress-step {
+      flex: 1;
+      height: 4px;
+      background: rgba(80, 60, 45, 0.3);
+      border-radius: 10px;
+      transition: 0.2s;
+    }
+    .progress-step.active {
+      background: #e0a878; /* пастельный терракотовый */
+      box-shadow: 0 0 3px #c2844a;
+    }
+
+    /* заголовки и текст */
+    .question-header {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      background: rgba(255, 245, 235, 0.8);
+      backdrop-filter: blur(4px);
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 50px;
+      color: #7d5535;
+    }
+    .question-text {
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin: 20px 0 20px;
+      text-shadow: none;
+      color: #3e2a21;
+    }
+    .fact-badge {
+      font-size: 0.9rem;
+      background: #e0c8a8cc;
+      border-radius: 50px;
+      padding: 6px 14px;
+      display: inline-block;
+      margin-top: 10px;
+      font-weight: 600;
+      color: #4d3523;
+    }
+    .answer-buttons {
+      display: flex;
+      gap: 15px;
+      margin: 25px 0;
+    }
+    .btn {
+      flex: 1;
+      padding: 14px 0;
+      border-radius: 60px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.1);
+      font-family: inherit;
+    }
+    .btn-true {
+      background: #9bc4a0;
+      color: #2d4a2f;
+      border-bottom: 3px solid #6f9a74;
+    }
+    .btn-false {
+      background: #e2b6ae;
+      color: #884c40;
+      border-bottom: 3px solid #bc8a7a;
+    }
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.1);
+    }
+    .feedback {
+      background: rgba(250, 240, 225, 0.95);
+      backdrop-filter: blur(8px);
+      border-radius: 32px;
+      padding: 16px;
+      margin: 10px 0;
+      font-size: 0.95rem;
+      border-left: 6px solid #e0a878;
+      color: #3a2a1f;
+    }
+    .reg-link {
+      background: #eab97a;
+      display: block;
+      text-align: center;
+      font-weight: bold;
+      padding: 14px;
+      border-radius: 60px;
+      color: #3b2a1e;
+      text-decoration: none;
+      margin-top: 15px;
+      font-size: 1rem;
+      transition: 0.2s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .final-message {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 1.2rem;
+    }
+    .small-note {
+      font-size: 0.7rem;
+      text-align: center;
+      margin-top: 15px;
+      opacity: 0.8;
+      color: #745f4b;
+    }
+    .next-hint {
+      font-size: 0.8rem;
+      text-align: center;
+      margin-top: 20px;
+      font-weight: 500;
+      color: #8f6d4f;
+    }
+    button.disabled-btn {
+      opacity: 0.6;
+      transform: none;
+      pointer-events: none;
+    }
+    .city-glow {
+      font-weight: bold;
+      color: #c17b42;
+    }
+  </style>
+</head>
+<body>
+<div class="stories-container">
+  <div class="slider" id="storySlider">
+    <!-- Слайды будут вставлены динамически -->
+  </div>
+</div>
+
+<script>
+  // ================= ДАННЫЕ ВОПРОСОВ =================
+  const questions = [
+    {
+      text: "Котельники получили статус города в XXI веке (после 2000 года).",
+      correct: true,
+      explanation: "✅ Правда! Котельники стали городом в 2004 году. До этого был рабочим посёлком 👏",
+      funFact: "🏙️ Граничит с Москвой по МКАД!"
+    },
+    {
+      text: "На гербе Котельников изображены три золотых котла.",
+      correct: true,
+      explanation: "✅ Правда! Это «гласный» герб — название прямо отражено. Три котла как символ города 🔥",
+      funFact: "🎨 Герб утверждён в 1998 году."
+    },
+    {
+      text: "Кубинский лидер Фидель Кастро никогда не посещал усадьбу «Белая Дача» в Котельниках.",
+      correct: false,
+      explanation: "❌ Ложь! Фидель Кастро был в усадьбе «Белая Дача» 21 января 1964 года. Историческое место!",
+      funFact: "🇨🇺 Там же сегодня площадка «Культура на высоте» — проведём турнир!"
+    },
+    {
+      text: "ТРЦ «МЕГА Белая Дача» в Котельниках — второй по величине торговый центр в Европе.",
+      correct: true,
+      explanation: "✅ Правда! МЕГА Белая Дача — огромный ТРЦ, уступает только московскому «Авиапарку» 🛍️",
+      funFact: "🚇 Рядом станция метро «Котельники»!"
+    },
+    {
+      text: "В Котельниках есть свой официальный гимн.",
+      correct: true,
+      explanation: "✅ Правда! Утверждён в 2007 году. Слова Веры Аушевой, музыка Нины Капраловой 🎶",
+      funFact: "🎵 У города даже есть свой гимн, представьте!"
+    },
+    {
+      text: "Усадьба «Белая Дача» была построена в конце XVIII века и раньше принадлежала семье императора Николая II.",
+      correct: true,
+      explanation: "✅ Правда! Усадьба построена в 1798 году для Аршеневских. А музей памяти семьи Николая II работает там сегодня 🏛️",
+      funFact: "🏰 В усадьбе бывали важные гости, включая Фиделя Кастро."
+    }
+  ];
+
+  const REG_URL = "https://gofederation.ru/tournaments/24406972/register";
+  const TOURNAIR_DATE = "30–31 мая 2026";
+
+  // Сборка слайдов
+  function buildSlides() {
+    const slider = document.getElementById('storySlider');
+    if (!slider) return;
+    slider.innerHTML = ''; 
+
+    // Приветственный слайд
+    const introSlide = document.createElement('div');
+    introSlide.className = 'slide';
+    introSlide.style.backgroundImage = "url('https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Belaya_Dacha_estate_2021_01.jpg/1024px-Belaya_Dacha_estate_2021_01.jpg')";
+    introSlide.style.backgroundSize = "cover";
+    introSlide.innerHTML = `
+      <div class="progress-bar" id="progressIntro"></div>
+      <div style="flex:1; display: flex; flex-direction: column; justify-content: center;">
+        <div class="question-header">✨ МИР ДЕТСТВА 2026 ✨</div>
+        <div class="question-text" style="font-size:2.2rem;">ГО в Котельниках<br>🎲 Правда или ложь?</div>
+        <div class="fact-badge">🏆 ${TOURNAIR_DATE}</div>
+        <div class="feedback" style="margin-top: 20px;">Проверь свои знания о городе, где пройдёт наш добрый турнир. Отвечай и регистрируйся!</div>
+        <div style="margin-top: auto;">
+          <div style="text-align: center; margin: 20px 0;">👇 Листай вверх, чтобы начать 👆</div>
+          <div class="small-note">Свайп вверх — дальше</div>
+        </div>
+      </div>
+    `;
+    slider.appendChild(introSlide);
+
+    // Вопросы
+    questions.forEach((q, idx) => {
+      const slide = document.createElement('div');
+      slide.className = 'slide';
+      slide.style.backgroundImage = "url('https://images.unsplash.com/photo-1583562477887-7ab369f5352b?w=800&auto=format')";
+      slide.style.backgroundSize = "cover";
+      slide.style.backgroundPosition = "center 30%";
+      
+      slide.innerHTML = `
+        <div class="progress-bar" id="progress-${idx}"></div>
+        <div style="flex:1;">
+          <div class="question-header">❓ Вопрос ${idx+1}/${questions.length}</div>
+          <div class="question-text">${q.text}</div>
+          <div class="fact-badge" id="factBadge-${idx}">⭐ Интересный факт скоро</div>
+          <div class="answer-buttons">
+            <button class="btn btn-true" data-qidx="${idx}" data-ans="true">✅ ПРАВДА</button>
+            <button class="btn btn-false" data-qidx="${idx}" data-ans="false">❌ ЛОЖЬ</button>
+          </div>
+          <div id="feedback-${idx}" class="feedback" style="display: none;"></div>
+          <div id="nextHint-${idx}" class="next-hint" style="display: none;"></div>
+        </div>
+        <div class="small-note">🏁 Турнир ${TOURNAIR_DATE} • #МирДетства</div>
+      `;
+      slider.appendChild(slide);
+    });
+
+    // Финальный слайд с регистрацией
+    const finalSlide = document.createElement('div');
+    finalSlide.className = 'slide';
+    finalSlide.style.backgroundImage = "url('https://images.unsplash.com/photo-1511632765483-a12c441b4206?w=800&auto=format')";
+    finalSlide.style.backgroundPosition = "center";
+    finalSlide.innerHTML = `
+      <div class="progress-bar"></div>
+      <div style="flex:1; display: flex; flex-direction: column; justify-content: center; text-align: center;">
+        <div class="question-header">🎉 ТЫ МОЛОДЕЦ 🎉</div>
+        <div class="question-text" style="font-size: 1.8rem;">Ты узнал секреты Котельников!</div>
+        <div class="fact-badge">♟️ Турнир «Мир Детства»</div>
+        <div class="feedback" style="margin: 20px 0;">
+          📍 <strong>${TOURNAIR_DATE}</strong><br>
+          🏡 Котельники, пространство «Культура на высоте»<br>
+          💝 Акция «Свяжи тепло» — передай игрушку детям
+        </div>
+        <a href="${REG_URL}" target="_blank" class="reg-link" style="background:#eab97a;">🔥 УСПЕЙТЕ ЗАРЕГИСТРИРОВАТЬСЯ 🔥</a>
+        <div class="small-note" style="margin-top: 20px;">Места ограничены • Ждём игроков со всей России</div>
+      </div>
+      <div class="small-note">ГО — стратегия и доброта • Федерация Го Московской области</div>
+    `;
+    slider.appendChild(finalSlide);
+
+    updateAllProgressBars();
+    attachAnswerEvents();
+  }
+
+  function updateAllProgressBars() {
+    const slider = document.getElementById('storySlider');
+    const slides = slider.querySelectorAll('.slide');
+    const scrollTop = slider.scrollTop;
+    const slideHeight = slides[0]?.clientHeight || 0;
+    let activeIndex = Math.floor(scrollTop / slideHeight);
+    activeIndex = Math.min(activeIndex, slides.length - 1);
+    
+    slides.forEach((slide, idx) => {
+      const progressContainer = slide.querySelector('.progress-bar');
+      if (!progressContainer) return;
+      progressContainer.innerHTML = '';
+      for (let i = 0; i < slides.length; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'progress-step';
+        if (i === activeIndex) dot.classList.add('active');
+        progressContainer.appendChild(dot);
+      }
+    });
+  }
+
+  function attachAnswerEvents() {
+    const allTrueBtns = document.querySelectorAll('.btn-true');
+    const allFalseBtns = document.querySelectorAll('.btn-false');
+    const buttons = [...allTrueBtns, ...allFalseBtns];
+    
+    buttons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const parentSlide = btn.closest('.slide');
+        if (parentSlide.querySelector('.feedback')?.style.display === 'block') return;
+        
+        const qIdx = parseInt(btn.getAttribute('data-qidx'));
+        const selectedAnswer = btn.getAttribute('data-ans') === 'true';
+        const question = questions[qIdx];
+        const isCorrect = (selectedAnswer === question.correct);
+        
+        const feedbackDiv = parentSlide.querySelector(`.feedback`);
+        const factBadgeSpan = parentSlide.querySelector(`.fact-badge`);
+        const nextHintDiv = parentSlide.querySelector(`.next-hint`);
+        const answerDiv = parentSlide.querySelector('.answer-buttons');
+        
+        if (feedbackDiv) {
+          let message = '';
+          if (isCorrect) {
+            message = `🎉 Верно! ${question.explanation}<br>📌 ${question.funFact}`;
+          } else {
+            const correctAnswerText = question.correct ? "ПРАВДА" : "ЛОЖЬ";
+            message = `😲 Не угадал. Правильный ответ: ${correctAnswerText}.<br>📖 ${question.explanation}<br>✨ ${question.funFact}`;
+          }
+          feedbackDiv.innerHTML = message;
+          feedbackDiv.style.display = 'block';
+        }
+        if (factBadgeSpan && question.funFact) {
+          factBadgeSpan.innerHTML = `🔍 ${question.funFact}`;
+        }
+        if (answerDiv) {
+          const btns = answerDiv.querySelectorAll('button');
+          btns.forEach(b => b.classList.add('disabled-btn'));
+        }
+        if (nextHintDiv) {
+          nextHintDiv.innerHTML = '👆 Свайпните вверх для следующего вопроса или вниз для возврата';
+          nextHintDiv.style.display = 'block';
+        }
+      });
+    });
+  }
+
+  function initScrollListener() {
+    const slider = document.getElementById('storySlider');
+    if (!slider) return;
+    slider.addEventListener('scroll', () => {
+      updateAllProgressBars();
+    });
+    window.addEventListener('resize', () => updateAllProgressBars());
+  }
+
+  buildSlides();
+  initScrollListener();
+  setTimeout(() => {
+    attachAnswerEvents();
+    updateAllProgressBars();
+  }, 100);
+</script>
+</body>
+</html>
